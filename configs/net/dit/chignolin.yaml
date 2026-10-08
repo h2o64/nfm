@@ -1,0 +1,5 @@
+# DiT backbone of the velocity teacher and of the flow maps (paper, backbone tables)
+d_model: 384
+num_blocks: 12
+nhead: 12
+time_embedding_dim: 128

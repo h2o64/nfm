@@ -1,0 +1,26 @@
+# Velocity teacher: antithetic flow matching on centroid-augmented data (paper, flow-map training tables)
+network: nfm.flow_maps.networks.AtomDiT
+model:
+  _target_: nfm.flow_maps.model.FlowMatching
+com_augmentation: true
+teacher: null
+init: null
+num_steps: ${training.budget.${dataset.name}}
+budget:
+  aldp: 177510
+  aaa: 162378
+  ace_aaa_nme: 139389
+  aaaaaa: 206125
+  chignolin: 117661
+batch_size: 1024
+optimizer: adamw
+lr: 1e-4
+betas: [0.9, 0.999]
+eps: 1e-8
+weight_decay: 1e-4
+schedule: sqrt_anneal
+warmup_pct: 0.025
+grad_clip: 10.0
+ema_decay: 0.999
+save_every: 5000
+compile: true

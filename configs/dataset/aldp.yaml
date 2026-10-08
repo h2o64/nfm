@@ -1,0 +1,10 @@
+# ALA-2: alanine dipeptide, Amber ff99SBildn at 300 K
+name: aldp
+sequence: Ace-A-Nme
+temperature: 300
+num_atoms: 22
+# Configurations per force-field call
+energy_chunk_size: 65536
+# Initial MAExL and post-hoc MALA step sizes (paper, MAExL appendix)
+maexl_omega: 1.02e-2
+mala_tau: 5.27e-5

@@ -1,0 +1,11 @@
+# Train the conditional normalizing flow of NF2M
+defaults:
+  - base
+  - dataset: aldp
+  - noiser: edm
+  - net: nfm/${dataset}
+  - training: flow
+  - _self_
+
+seed: 0
+out_dir: ${oc.env:NFM_OUTPUT_DIR}/${hydra:runtime.choices.net}

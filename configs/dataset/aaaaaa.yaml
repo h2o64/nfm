@@ -1,0 +1,10 @@
+# ALA-6: hexa-alanine, Amber 14 at 310 K
+name: aaaaaa
+sequence: AAAAAA
+temperature: 310
+num_atoms: 63
+# Configurations per force-field call
+energy_chunk_size: 32768
+# Initial MAExL and post-hoc MALA step sizes (paper, MAExL appendix)
+maexl_omega: 4.68e-3
+mala_tau: 1.10e-5

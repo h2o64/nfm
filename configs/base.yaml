@@ -1,0 +1,12 @@
+# Shared Hydra settings: no output directory and no log files, for single runs and multiruns
+defaults:
+  - override hydra/job_logging: disabled
+  - override hydra/hydra_logging: disabled
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .
+  sweep:
+    dir: .
+    subdir: .

@@ -1,0 +1,5 @@
+# Variance exploding schedule of Karras et al. (2022), as used by NF2M
+_target_: nfm.diffusion.noiser.EDMNoiser
+sigma_min: 1e-3
+sigma_max: 40.0
+rho: 7.0

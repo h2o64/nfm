@@ -1,0 +1,16 @@
+# NF2M-IS and NF2M-MIS on chignolin (paper, inference appendix)
+num_particles: 10000
+maexl_steps: 512
+mala_steps: 128
+log_prob_chunk_size: 256
+is:
+  run: nfm/chignolin
+  num_levels: 5
+  num_candidates: 20
+  sample_chunk_size: 4096
+mis:
+  run: nfm/chignolin
+  num_levels: 8
+  num_components: 2
+  num_candidates: 6
+  sample_chunk_size: 1024

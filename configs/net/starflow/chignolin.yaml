@@ -1,0 +1,5 @@
+# Unconditional StarFlow of chignolin: 512 channels, top-block depth 28
+_target_: nfm.flows.starflow.StarFlow
+num_atoms: ${dataset.num_atoms}
+channels: 512
+layers_per_block: [2, 2, 2, 2, 28, 28]

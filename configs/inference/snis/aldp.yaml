@@ -1,0 +1,31 @@
+# SNIS on ALA-2: proposals with their log-densities, 10^4 resampled and polished by the budget-matched MALA (paper, inference appendix)
+num_samples: 10000
+flow:
+  run: tarflow/aldp
+  num_proposals: 1000000
+  chunk_size: 131072
+  mala_steps: 4212
+falcon:
+  run: falcon/aldp
+  num_proposals: 1000000
+  num_steps: 4
+  chunk_size: 4096
+  mala_steps: 4212
+falcon_a:
+  run: falcon_a/aldp
+  num_proposals: 1000000
+  num_steps: 4
+  chunk_size: 4096
+  mala_steps: 4212
+f2d2:
+  run: f2d2/aldp
+  num_proposals: 1000000
+  num_steps: 4
+  chunk_size: 8192
+  mala_steps: 4212
+scallop:
+  run: scallop/aldp
+  num_proposals: 1000000
+  num_steps: 4
+  chunk_size: 8192
+  mala_steps: 4212

@@ -1,0 +1,8 @@
+# Unconditional TarFlow of chignolin: 512 channels, 8 blocks of 8 layers, one token per atom
+_target_: transferable_samplers.nn.tarflow.tarflow_single_system.TarFlow
+in_channels: 3
+img_size: 414
+patch_size: 1
+channels: 512
+num_blocks: 8
+layers_per_block: 8

@@ -1,0 +1,26 @@
+# FALCON-A, warm-started from ESD (paper, flow-map training tables)
+network: nfm.flow_maps.networks.FlowMapDiT
+model:
+  _target_: nfm.flow_maps.model.FALCON_A
+com_augmentation: false
+teacher: ${oc.env:NFM_OUTPUT_DIR}/flow_matching/${dataset.name}
+init: ${oc.env:NFM_OUTPUT_DIR}/esd/${dataset.name}
+num_steps: ${training.budget.${dataset.name}}
+budget:
+  aldp: 166981
+  aaa: 171378
+  ace_aaa_nme: 147863
+  aaaaaa: 215861
+  chignolin: 161439
+batch_size: 1024
+optimizer: adamw
+lr: 5e-4
+betas: [0.9, 0.999]
+eps: 1e-8
+weight_decay: 1e-4
+schedule: cosine
+warmup_pct: 0.05
+grad_clip: 10.0
+ema_decay: 0.999
+save_every: 5000
+compile: true

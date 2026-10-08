@@ -1,0 +1,5 @@
+# Unconditional StarFlow of ace_aaa_nme: 256 channels, top-block depth 14
+_target_: nfm.flows.starflow.StarFlow
+num_atoms: ${dataset.num_atoms}
+channels: 256
+layers_per_block: [2, 2, 2, 2, 14, 14]

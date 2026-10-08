@@ -1,0 +1,33 @@
+# SCALLOP, warm-started from LSD (paper, flow-map training tables)
+network: nfm.flow_maps.networks.DualHeadFlowMapDiT
+model:
+  _target_: nfm.flow_maps.model.SCALLOP
+com_augmentation: false
+teacher: ${oc.env:NFM_OUTPUT_DIR}/flow_matching/${dataset.name}
+init: ${oc.env:NFM_OUTPUT_DIR}/lsd/${dataset.name}
+num_steps: ${training.budget.${dataset.name}}
+budget:
+  aldp: 109927
+  aaa: 104984
+  ace_aaa_nme: 91525
+  aaaaaa: 137399
+  chignolin: 189516
+batch_size: 1024
+optimizer: radam
+lr: 1e-4
+betas: [0.9, 0.999]
+eps: 1e-8
+weight_decay: 0.0
+# Flat rate until decay_steps, then decay as one over the square root of the step
+schedule: flat_sqrt
+decay_steps: ${training.onset.${dataset.name}}
+onset:
+  aldp: 10000
+  aaa: 20000
+  ace_aaa_nme: 10000
+  aaaaaa: 20000
+  chignolin: 20000
+grad_clip: 10.0
+ema_decay: 0.999
+save_every: 5000
+compile: true

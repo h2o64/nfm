@@ -1,0 +1,10 @@
+# Train the velocity teacher, a flow-map pretraining (esd, lsd) or a flow-map distillation (falcon, falcon_a, f2d2, scallop)
+defaults:
+  - base
+  - dataset: aldp
+  - net: dit/${dataset}
+  - training: flow_matching
+  - _self_
+
+seed: 0
+out_dir: ${oc.env:NFM_OUTPUT_DIR}/${hydra:runtime.choices.training}/${dataset.name}

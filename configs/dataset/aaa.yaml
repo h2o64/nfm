@@ -1,0 +1,10 @@
+# ALA-3: trialanine, Amber 14 at 310 K
+name: aaa
+sequence: AAA
+temperature: 310
+num_atoms: 33
+# Configurations per force-field call
+energy_chunk_size: 65536
+# Initial MAExL and post-hoc MALA step sizes (paper, MAExL appendix)
+maexl_omega: 7.48e-3
+mala_tau: 2.75e-5

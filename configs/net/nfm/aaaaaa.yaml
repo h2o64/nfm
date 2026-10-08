@@ -1,0 +1,7 @@
+# NF2M-IS variant S2 of ALA-6: StarFlow, 384 channels, top-block depth 14, cross-attention every 4
+_target_: nfm.flows.starflow.ConditionalStarFlow
+num_atoms: ${dataset.num_atoms}
+channels: 384
+layers_per_block: [2, 2, 2, 2, 14, 14]
+conditioning: crossatt
+cross_attn_every: 4

@@ -1,0 +1,4 @@
+# Linear interpolant of flow matching, as used by the flow maps
+_target_: nfm.diffusion.noiser.LinearNoiser
+tmin: 1e-4
+tmax: 0.9999

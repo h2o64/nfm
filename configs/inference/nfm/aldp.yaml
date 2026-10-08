@@ -1,0 +1,16 @@
+# NF2M-IS and NF2M-MIS on ALA-2 (paper, inference appendix)
+num_particles: 10000
+maexl_steps: 512
+mala_steps: 128
+log_prob_chunk_size: 4096
+is:
+  run: nfm/aldp
+  num_levels: 5
+  num_candidates: 14
+  sample_chunk_size: 32768
+mis:
+  run: nfm/aldp
+  num_levels: 8
+  num_components: 4
+  num_candidates: 2
+  sample_chunk_size: 32768

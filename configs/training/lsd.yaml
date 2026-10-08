@@ -1,0 +1,34 @@
+# LSD pretraining of F2D2 and SCALLOP from the velocity teacher, through the velocity head (paper, flow-map training tables)
+network: nfm.flow_maps.networks.DualHeadFlowMapDiT
+model:
+  _target_: nfm.flow_maps.model.F2D2
+  pretrain: true
+com_augmentation: false
+teacher: ${oc.env:NFM_OUTPUT_DIR}/flow_matching/${dataset.name}
+init: null
+num_steps: ${training.budget.${dataset.name}}
+budget:
+  aldp: 68937
+  aaa: 70578
+  ace_aaa_nme: 55023
+  aaaaaa: 77465
+  chignolin: 270018
+batch_size: 1024
+optimizer: radam
+lr: 1e-4
+betas: [0.9, 0.999]
+eps: 1e-8
+weight_decay: 0.0
+# Flat rate until decay_steps, then decay as one over the square root of the step
+schedule: flat_sqrt
+decay_steps: ${training.onset.${dataset.name}}
+onset:
+  aldp: 10000
+  aaa: 20000
+  ace_aaa_nme: 10000
+  aaaaaa: 20000
+  chignolin: 20000
+grad_clip: 10.0
+ema_decay: 0.999
+save_every: 5000
+compile: true

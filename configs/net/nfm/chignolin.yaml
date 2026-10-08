@@ -1,0 +1,6 @@
+# NF2M-IS and NF2M-MIS variant S1 of chignolin: StarFlow, 512 channels, top-block depth 20, prefix conditioning
+_target_: nfm.flows.starflow.ConditionalStarFlow
+num_atoms: ${dataset.num_atoms}
+channels: 512
+layers_per_block: [2, 2, 2, 2, 20, 20]
+conditioning: prefix

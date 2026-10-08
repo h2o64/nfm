@@ -1,0 +1,6 @@
+# Variance preserving schedule with a linear beta
+_target_: nfm.diffusion.noiser.VPNoiser
+beta_min: 0.1
+beta_max: 20.0
+tmin: 1e-3
+tmax: 1.0

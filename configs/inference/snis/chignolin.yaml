@@ -1,0 +1,31 @@
+# SNIS on chignolin: proposals with their log-densities, 10^4 resampled and polished by the budget-matched MALA (paper, inference appendix)
+num_samples: 10000
+flow:
+  run: tarflow/chignolin
+  num_proposals: 1000000
+  chunk_size: 16384
+  mala_steps: 4228
+falcon:
+  run: falcon/chignolin
+  num_proposals: 100000
+  num_steps: 16
+  chunk_size: 16
+  mala_steps: 4273
+falcon_a:
+  run: falcon_a/chignolin
+  num_proposals: 100000
+  num_steps: 16
+  chunk_size: 16
+  mala_steps: 4273
+f2d2:
+  run: f2d2/chignolin
+  num_proposals: 1000000
+  num_steps: 16
+  chunk_size: 8192
+  mala_steps: 4228
+scallop:
+  run: scallop/chignolin
+  num_proposals: 1000000
+  num_steps: 16
+  chunk_size: 8192
+  mala_steps: 4228
