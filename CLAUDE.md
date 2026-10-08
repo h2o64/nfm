@@ -15,6 +15,7 @@ Minimal implementation of NF²M and of the baselines of the paper's main table. 
 - `scripts/convert_checkpoint.py`: checkpoints of the paper's runs to nfm run directories.
 - `configs/`: Hydra groups `dataset`, `noiser`, `net` (`tarflow`, `starflow`, `nfm`, `dit`), `training` and `inference` (`nfm`, `snis`). Per-system files are chosen by defaults-list interpolation such as `net: nfm/${dataset}`.
 - `test/`: five small CPU tests.
+- `assets/`: figures of the paper shown in `README.md`.
 
 ## Conventions
 
