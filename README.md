@@ -2,6 +2,14 @@
 
 Minimal implementation of Normalizing Flow Flow Maps (NF²M): Boltzmann sampling of peptides with a conditional normalizing flow q(x_0 | x_t) trained along a diffusion path, used by sequential importance sampling (NF²M-IS) and its multiple importance sampling variant (NF²M-MIS). The package also trains and evaluates every baseline of the main results table: SNIS with unconditional TarFlow/StarFlow, and SNIS with the flow maps FALCON, FALCON-A, F2D2 and SCALLOP distilled from a flow-matching velocity field.
 
+![NF²M sampling](assets/nfm.png)
+
+Each NF²M step starts from a sample x_t of the noisy marginal, draws M candidates from the learned posterior q(x_0 | x_t) (blue), reweights them toward the true posterior p(x_0 | x_t) with the Boltzmann density, and draws x_s at the next noise level from the reweighted transition (purple). The last step lands on the Boltzmann distribution.
+
+![Conditional flow](assets/conditional_flow.png)
+
+q(x_0 | x_t) is a conditional TarFlow or StarFlow. The figure shows the StarFlow of chignolin, where x_t (written y_t) enters the deep block as a causal prefix and t reaches every block through AdaLN-Zero. Sampling (left) runs each block autoregressively from z to x_0, and density evaluation (right) runs each block in one causal pass from x_0 to z. The other systems take x_t through cross-attention instead of a prefix.
+
 The systems are ALA-2 (`aldp`), ALA-3 (`aaa`), ALA-4 (`ace_aaa_nme`), ALA-6 (`aaaaaa`) and chignolin (`chignolin`). Every hyperparameter is the one of the paper's appendix.
 
 ## Install
@@ -19,6 +27,10 @@ venv/bin/pip install -e ".[test]"
 - `NFM_OUTPUT_DIR`: root of every run. A training run writes `config.yaml` and `checkpoint.pt` to a fixed directory such as `$NFM_OUTPUT_DIR/nfm/aaa` or `$NFM_OUTPUT_DIR/falcon/aaa`, resumes from it when relaunched, and is found there by the evaluation scripts. Results go to `$NFM_OUTPUT_DIR/results/<method>/<system>/seed_<seed>/` as `results.pkl` plus energy and Ramachandran plots.
 
 ## Reproducing the main results
+
+![Main results](assets/results.png)
+
+The paper's main table: energy and torus Wasserstein distances against 10⁴ reference samples, mean ± std over three seeds, best in bold and second underlined. The commands below reproduce every column.
 
 All commands run from the repository root with `venv/bin/python`, and every option is a Hydra override. Evaluations run the networks in bf16, as in the paper; `bf16=false` runs them in fp32. Below, `SYS` is one of the five systems. Each evaluation is repeated for `seed=0,1,2`, which a Hydra multirun does in one call (`-m seed=0,1,2`).
 
