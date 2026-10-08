@@ -87,3 +87,23 @@ print('inference (s)', np.mean(times), np.std(times, ddof=1))
 ```bash
 venv/bin/python -m pytest
 ```
+
+## Slides
+
+The slides of the paper are available [here](https://docs.google.com/presentation/d/1TFgPCJ5bkSp3mrdngJynRkxrVDhvhPkiADODrx3OdCc/edit?usp=sharing).
+
+## Citation
+
+If you use this code, please cite
+
+```bibtex
+@misc{grenioux2026bridgingstochasticflowmaps,
+      title={Bridging Stochastic Flow Maps and Boltzmann Generators with Normalizing Flows},
+      author={Louis Grenioux and RuiKang OuYang and Luhuan Wu},
+      year={2026},
+      eprint={2609.31978},
+      archivePrefix={arXiv},
+      primaryClass={stat.ML},
+      url={https://arxiv.org/abs/2609.31978},
+}
+```
