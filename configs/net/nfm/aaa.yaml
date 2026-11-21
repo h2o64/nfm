@@ -1,4 +1,4 @@
-# NF2M-IS and NF2M-MIS variant W1 of ALA-3: TarFlow, 320 channels, 6 blocks of 4 layers, cross-attention every 4
+# NF2M-IS and NF2M-MIS of ALA-3: TarFlow, 320 channels, 6 blocks of 4 layers, cross-attention every 4
 _target_: nfm.flows.tarflow.ConditionalTarFlow
 num_atoms: ${dataset.num_atoms}
 channels: 320
