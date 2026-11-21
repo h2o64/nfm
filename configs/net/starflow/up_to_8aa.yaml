@@ -1,0 +1,11 @@
+# Unconditional StarFlow of Prose on ManyPeptidesMD: 384 channels, top-block depth 28, identity on the top block
+_target_: nfm.flows.transferable_starflow.TransferableStarFlow
+channels: 384
+layers_per_block: [2, 2, 2, 2, 28, 28]
+orderings:
+  - n2c_backbone-first_standard
+  - n2c_residue-by-residue_standard_flip
+  - n2c_backbone-first_standard_flip
+  - n2c_residue-by-residue_standard
+  - n2c_backbone-first_variant
+  - n2c_residue-by-residue_variant_flip

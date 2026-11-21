@@ -1,0 +1,26 @@
+# Unconditional TarFlow of Prose on ManyPeptidesMD: 384 channels, 8 blocks of 8 layers modulated by the atom identity
+_target_: transferable_samplers.nn.tarflow.tarflow.TarFlow
+input_dimension: 3
+max_num_tokens: ${dataset.num_atoms}
+channels: 384
+num_blocks: 8
+layers_per_block: 8
+use_adapt_ln: true
+use_transition: true
+use_qkln: true
+permutation_keys:
+  - n2c_backbone-first_standard
+  - n2c_residue-by-residue_standard_flip
+  - n2c_backbone-first_standard_flip
+  - n2c_residue-by-residue_standard
+  - n2c_backbone-first_variant
+  - n2c_residue-by-residue_variant_flip
+  - n2c_backbone-first_variant_flip
+  - n2c_residue-by-residue_variant
+cond_embed:
+  _target_: transferable_samplers.nn.embedder.ConditionalEmbedder
+  hidden_dim: 384
+  output_dim: 384
+  sinusoid_div_value: 1000
+pos_embed_type: sinusoidal
+lookahead_conditioning: true

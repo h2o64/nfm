@@ -1,0 +1,16 @@
+# Sample the test peptides of ManyPeptidesMD with NF2M-IS or NF2M-MIS and evaluate the samples
+defaults:
+  - base
+  - dataset: up_to_8aa
+  - inference: nfm/${dataset}
+  - _self_
+
+# Either is or mis
+sampler: is
+seed: 0
+# Whether to run the linear layers in bf16 under autocast, everything else staying in fp32 (false runs all in fp32)
+bf16: true
+# Peptides to evaluate (default is every test peptide)
+peptides: ${oc.dict.keys:dataset.maexl_omega}
+run_dir: ${oc.env:NFM_OUTPUT_DIR}/${inference.${sampler}.run}
+out_dir: ${oc.env:NFM_OUTPUT_DIR}/results/nfm_${sampler}/${dataset.name}/seed_${seed}

@@ -1,0 +1,17 @@
+# SNIS and SBG on the test peptides of ManyPeptidesMD, by number of residues, chunk sizes for an H100-80GB
+run: tarflow/up_to_8aa
+num_samples: 10000
+# Fraction of the largest log-weights dropped before resampling
+logw_quantile_filter: 0.002
+# Proposals, flow energies and flow-energy gradients per call
+sample_chunk_size: {2: 16384, 4: 8192, 8: 8192}
+energy_chunk_size: {2: 1024, 4: 1024, 8: 1024}
+grad_chunk_size: {2: 256, 4: 128, 8: 128}
+snis:
+  num_proposals: 1000000
+sbg:
+  # Annealed unadjusted Langevin with step init_eps / num_steps, systematic resampling at every step
+  num_steps: 100
+  init_eps: 1e-5
+  # Proposals above this energy in kT are dropped
+  energy_cutoff: 100.0

@@ -1,0 +1,101 @@
+# ManyPeptidesMD (Tan et al., 2025): training on the peptides of 2 to 8 residues, padded to 178 atoms
+name: up_to_8aa
+num_atoms: 178
+num_aa_min: 2
+num_aa_max: 8
+# Scalar std of the coordinates
+std: 0.35
+# Configurations per force-field call
+energy_chunk_size: 5000
+# Test peptides and their initial MAExL step sizes, calibrated on their reference samples
+maexl_omega:
+  AA: 4.709e-3
+  CE: 4.558e-3
+  CL: 4.600e-3
+  DG: 4.553e-3
+  DI: 4.418e-3
+  FK: 4.169e-3
+  HL: 4.286e-3
+  HM: 4.362e-3
+  IK: 4.362e-3
+  IM: 4.509e-3
+  KG: 4.544e-3
+  LE: 4.369e-3
+  MQ: 4.386e-3
+  NA: 4.512e-3
+  NC: 4.529e-3
+  PG: 4.692e-3
+  PY: 4.214e-3
+  QR: 4.202e-3
+  RL: 4.234e-3
+  RT: 4.261e-3
+  SS: 4.637e-3
+  TD: 4.455e-3
+  VF: 4.247e-3
+  VS: 4.584e-3
+  WA: 4.241e-3
+  WH: 4.050e-3
+  WQ: 4.055e-3
+  WS: 4.174e-3
+  YC: 4.305e-3
+  YQ: 4.186e-3
+  ARIP: 3.921e-3
+  CCVH: 4.028e-3
+  CIPQ: 4.035e-3
+  DEMT: 3.973e-3
+  DMTL: 3.992e-3
+  EHQW: 3.704e-3
+  FESD: 3.884e-3
+  FYYY: 3.611e-3
+  GCDE: 4.090e-3
+  GDTI: 4.081e-3
+  GGRS: 4.058e-3
+  HEAV: 3.933e-3
+  HQVS: 3.969e-3
+  HYGW: 3.708e-3
+  ITYL: 3.883e-3
+  KKAP: 3.976e-3
+  KLLR: 3.875e-3
+  KRWN: 3.676e-3
+  NCFG: 3.974e-3
+  NEVI: 3.961e-3
+  PQIF: 3.809e-3
+  QAKR: 3.853e-3
+  QWNL: 3.764e-3
+  RLMM: 3.946e-3
+  SHKS: 3.970e-3
+  SVND: 4.027e-3
+  TAPF: 3.988e-3
+  TMWC: 3.871e-3
+  VPFY: 3.820e-3
+  WNMA: 3.851e-3
+  ANKSMIEA: 3.631e-3
+  CGSWHKQR: 3.447e-3
+  CLCCGQWN: 3.521e-3
+  DDRDTEQT: 3.467e-3
+  DGVAHALS: 3.629e-3
+  EKYYWMQT: 3.332e-3
+  FWRVDHDM: 3.387e-3
+  GNDLVTVI: 3.590e-3
+  HWHSLICK: 3.443e-3
+  IDHRQLKW: 3.384e-3
+  IFGWVYTG: 3.437e-3
+  ISKCKNGE: 3.603e-3
+  KRRGFFLE: 3.385e-3
+  MAPQTIAT: 3.638e-3
+  MRDPVLFA: 3.493e-3
+  MWNSTEMI: 3.496e-3
+  MYGRNCYM: 3.477e-3
+  NHQYGSDP: 3.511e-3
+  NKEKFFQH: 3.382e-3
+  NPCLCYML: 3.555e-3
+  PGESTAES: 3.643e-3
+  PLFHVMYV: 3.482e-3
+  PPWRECNN: 3.459e-3
+  PYIRNCVE: 3.476e-3
+  SPHKMRLC: 3.524e-3
+  SQQKVAFE: 3.499e-3
+  VWIPVIDT: 3.516e-3
+  WDLIQFRQ: 3.358e-3
+  WTYAFAHS: 3.428e-3
+  YFPHAGYT: 3.443e-3
