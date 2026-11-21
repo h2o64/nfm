@@ -1,0 +1,11 @@
+# Train the conditional normalizing flow of NF2M on the peptides of ManyPeptidesMD
+defaults:
+  - base
+  - dataset: up_to_8aa
+  - noiser: edm
+  - net: nfm/${dataset}
+  - training: transferable
+  - _self_
+
+seed: 0
+out_dir: ${oc.env:NFM_OUTPUT_DIR}/${hydra:runtime.choices.net}

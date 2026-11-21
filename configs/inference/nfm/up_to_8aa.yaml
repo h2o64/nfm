@@ -1,0 +1,15 @@
+# NF2M-IS and NF2M-MIS on the test peptides of ManyPeptidesMD, by number of residues, chunk sizes for an H100-80GB
+num_particles: 10000
+maexl_steps: 512
+log_prob_chunk_size: {2: 2048, 4: 1024, 8: 256}
+is:
+  run: nfm/up_to_8aa
+  num_levels: 5
+  num_candidates: {2: 16, 4: 15, 8: 15}
+  sample_chunk_size: {2: 8192, 4: 8192, 8: 4096}
+mis:
+  run: nfm/up_to_8aa
+  num_levels: 8
+  num_components: 2
+  num_candidates: {2: 5, 4: 4, 8: 4}
+  sample_chunk_size: {2: 8192, 4: 8192, 8: 4096}

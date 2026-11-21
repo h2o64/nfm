@@ -1,0 +1,16 @@
+# Sample the test peptides of ManyPeptidesMD by SNIS or SBG from an unconditional flow and evaluate the samples
+defaults:
+  - base
+  - dataset: up_to_8aa
+  - inference: snis/${dataset}
+  - _self_
+
+# Either snis or sbg
+sampler: snis
+seed: 0
+# Whether to run the linear layers in bf16 under autocast, everything else staying in fp32 (false runs all in fp32)
+bf16: true
+# Peptides to evaluate (default is every test peptide)
+peptides: ${oc.dict.keys:dataset.maexl_omega}
+run_dir: ${oc.env:NFM_OUTPUT_DIR}/${inference.run}
+out_dir: ${oc.env:NFM_OUTPUT_DIR}/results/${sampler}/${dataset.name}/seed_${seed}

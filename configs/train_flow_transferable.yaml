@@ -1,0 +1,10 @@
+# Train an unconditional TarFlow or StarFlow on the peptides of ManyPeptidesMD by maximum likelihood
+defaults:
+  - base
+  - dataset: up_to_8aa
+  - net: tarflow/${dataset}
+  - training: transferable
+  - _self_
+
+seed: 0
+out_dir: ${oc.env:NFM_OUTPUT_DIR}/${hydra:runtime.choices.net}
