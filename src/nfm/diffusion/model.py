@@ -2,6 +2,7 @@
 
 # Libraries
 import torch
+from ..flows.common import num_dims
 from ..mcmc.maexl import maexl
 
 
@@ -47,22 +48,25 @@ class FlowPosteriorModel(torch.nn.Module):
         self.noiser = noiser
         self.flow = flow
 
-    def compute_loss(self, x0):
+    def compute_loss(self, x0, **peptide):
         """Negative log-likelihood per dimension of x_0 under q(. | x_t), with t ~ sample_t and x_t ~ p_{t|0}(. | x_0)
 
         Args:
             * x0 (torch.Tensor of shape (batch_size, *data_shape)): Clean samples
+            * peptide (dict): For the transferable flows, the encodings and the permutations of the padded peptides,
+                and the mask of shape (batch_size, num_atoms) of their real atoms, which alone count as dimensions
 
         Returns:
             * loss (torch.Tensor of shape (batch_size,)): Loss
         """
         t = self.noiser.sample_t(x0.shape[0])
         xt = self.noiser.noise(x0, t.view(-1, *((1,) * (x0.ndim - 1))))
-        return -self.flow.log_prob(x0, self.flow.condition(xt, t)) / x0[0].numel()
+        mask = peptide.get('mask')
+        return -self.flow.log_prob(x0, self.flow.condition(xt, t, **peptide), mask=mask) / num_dims(x0, mask)
 
-    def forward(self, x0):
+    def forward(self, x0, **peptide):
         """Alias of compute_loss, so that DistributedDataParallel sees the training computation"""
-        return self.compute_loss(x0)
+        return self.compute_loss(x0, **peptide)
 
     def log_prob(self, x0, xt, t, idx=None, cond=None):
         """Evaluates log q(x_0 | x_t)
