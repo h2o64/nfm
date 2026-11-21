@@ -11,11 +11,12 @@ from nfm.flows.precondition import PrecondFlow
 from nfm.molecules.data import load_peptide, atom_types, bond_distances
 
 # Floating-point buffers of the paper's models, which have no shadow parameter
-BUFFERS = ('sigma_data', 'mean_data', 'attn_mask')
+BUFFERS = ('sigma_data', 'mean_data', 'attn_mask', '_log2pi')
 
-# Renames of the paper's keys missing from the nfm models: the attention of the nfm flows, and the trunk and
-# velocity head of the dual-head network for the single-head LSD runs
-RENAMES = [('.attention.', '.self_attn.'), ('net.blocks.', 'net.trunk.'), ('net.head.', 'net.u_head.')]
+# Renames of the paper's keys missing from the nfm models: the attention of the nfm flows, the trunk and velocity
+# head of the dual-head network for the single-head LSD runs, and the sub-layers of the transferable TarFlow
+RENAMES = [('.attention.', '.self_attn.'), ('net.blocks.', 'net.trunk.'), ('net.head.', 'net.u_head.'),
+           ('.mha.mha.', '.'), ('.mha.', '.')]
 
 
 def ema_weights(checkpoint):
@@ -46,7 +47,9 @@ def build_model(cfg):
     """Builds the nfm model of a training config: NF2M, an unconditional flow or a flow map"""
     if 'noiser' in cfg:
         noiser = instantiate(cfg.noiser)
-        return FlowPosteriorModel(noiser, PrecondFlow(instantiate(cfg.net), noiser, cfg.dataset.num_atoms))
+        # The transferable flows share one mean over the atoms of every peptide
+        num_atoms = cfg.dataset.num_atoms if 'sequence' in cfg.dataset else 1
+        return FlowPosteriorModel(noiser, PrecondFlow(instantiate(cfg.net), noiser, num_atoms))
     if 'model' in cfg.training:
         topology = load_peptide(cfg.dataset, False).topology
         net = get_class(cfg.training.network)(atom_types(topology), bond_distances(topology), **cfg.net)
