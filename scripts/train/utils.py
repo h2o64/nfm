@@ -8,6 +8,7 @@ from functools import partial
 import numpy as np
 import torch
 from omegaconf import OmegaConf
+from torch.utils._pytree import tree_map
 from tqdm import tqdm
 from nfm.molecules.data import train_loader
 from nfm.utils.ddp import all_finite
@@ -71,8 +72,9 @@ def fit(model, loss_fn, dataset, optimizer, scheduler, num_steps, cfg, rank=0, w
 
     Args:
         * model (torch.nn.Module): Model, already on its device
-        * loss_fn (function): Maps (module, batch) to the per-sample loss, module wrapping model for DDP and compile
-        * dataset (torch.utils.data.Dataset): Training dataset, split across the processes
+        * loss_fn (function): Maps (module, batch) to the per-sample loss, module wrapping model for DDP and compile,
+            the batch being a tensor of samples or, for a stream of padded peptides, a dict
+        * dataset (torch.utils.data.Dataset): Training dataset or stream of padded peptides, split across the processes
         * optimizer (torch.optim.Optimizer): Optimizer
         * scheduler (torch.optim.lr_scheduler.LRScheduler): Learning-rate schedule
         * num_steps (int): Number of steps
@@ -112,9 +114,9 @@ def fit(model, loss_fn, dataset, optimizer, scheduler, num_steps, cfg, rank=0, w
     num_skips = 0
     pbar = tqdm(range(start, num_steps), initial=start, total=num_steps, disable=rank > 0, mininterval=10)
     for step in pbar:
-        x = next(batches).to(device, non_blocking=True)
+        batch = tree_map(lambda x: x.to(device, non_blocking=True), next(batches))
         with torch.autocast('cuda', dtype=torch.bfloat16):
-            loss = loss_fn(module, x).mean()
+            loss = loss_fn(module, batch).mean()
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), cfg.training.grad_clip)
