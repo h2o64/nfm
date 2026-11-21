@@ -1,10 +1,12 @@
-# Single-peptide datasets of Tan et al. (2025), loaded through transferable_samplers
+# Single-peptide datasets of Tan et al. (2025) and ManyPeptidesMD, loaded through transferable_samplers
 
 # Libraries
 import itertools
 import os
+import types
 import numpy as np
 import torch
+from transferable_samplers.data.many_peptides_datamodule import ManyPeptidesDataModule
 from transferable_samplers.data.single_peptide_datamodule import SinglePeptideDataModule
 from ..utils.ddp import barrier
 
@@ -38,16 +40,61 @@ def load_peptide(cfg, com_augmentation, rank=0):
     return datamodule
 
 
-def train_loader(dataset, batch_size, rank=0, world_size=1, start=0):
-    """Infinite iterator over shuffled training batches of shape (batch_size, num_atoms, 3), sharded across ranks
+def load_peptides(cfg, rank=0):
+    """Loads ManyPeptidesMD, the first process downloading it to $NFM_DATA_DIR/transferable-samplers when missing
+
+    NOTE: The training samples are centred, divided by the scalar std, randomly rotated, shifted by a centroid drawn
+    from N(0, I / num_atoms) and padded to cfg.num_atoms atoms. They carry the identity and the orderings of the
+    atoms of their peptide, which the evaluation context of a test peptide also holds.
 
     Args:
-        * dataset (torch.utils.data.Dataset): Training dataset, whose items hold the samples under 'x'
+        * cfg (DictConfig): Dataset config with num_atoms, num_aa_min, num_aa_max, std and the test peptides as the
+            keys of maexl_omega
+        * rank (int): Rank of the process (default is 0)
+
+    Returns:
+        * datamodule (ManyPeptidesDataModule): Data module with data_train, a stream of padded samples, and
+            prepare_eval
+    """
+    datamodule = ManyPeptidesDataModule(
+        data_dir=os.path.join(os.environ['NFM_DATA_DIR'], 'transferable-samplers'),
+        num_dimensions=3,
+        num_atoms=cfg.num_atoms,
+        num_aa_min=cfg.num_aa_min,
+        num_aa_max=cfg.num_aa_max,
+        precomputed_std=cfg.std,
+        com_augmentation=True,
+        test_sequences=list(cfg.maexl_omega),
+        system_cond_ids=['encodings', 'permutations'],
+    )
+    if rank == 0:
+        datamodule.prepare_data()
+    barrier()
+    # Set the two fields of the Lightning trainer that setup reads
+    datamodule.trainer = types.SimpleNamespace(limit_train_batches=1, world_size=1)
+    datamodule.setup('fit')
+    return datamodule
+
+
+def train_loader(dataset, batch_size, rank=0, world_size=1, start=0):
+    """Infinite iterator over shuffled training batches, sharded across ranks
+
+    NOTE: A stream of padded peptides yields the samples x of shape (batch_size, num_atoms, 3) with their encodings,
+    permutations and mask of real atoms. Its shards are drawn at random by every rank, so a resumed run does not skip
+    any batch.
+
+    Args:
+        * dataset (torch.utils.data.Dataset): Training dataset, whose items hold the samples under 'x', or stream of
+            padded peptides
         * batch_size (int): Batch size of the process
         * rank (int): Rank of the process (default is 0)
         * world_size (int): Number of processes (default is 1)
         * start (int): Number of batches already drawn, which a resumed run skips (default is 0)
     """
+    if isinstance(dataset, torch.utils.data.IterableDataset):
+        for batch in torch.utils.data.DataLoader(dataset, batch_size=batch_size, num_workers=4, pin_memory=True):
+            yield {key: batch[key] for key in ['x', 'encodings', 'permutations', 'mask']}
+        return
     sampler = torch.utils.data.DistributedSampler(dataset, num_replicas=world_size, rank=rank)
     loader = torch.utils.data.DataLoader(dataset, batch_size=batch_size, sampler=sampler, num_workers=4,
                                          pin_memory=True, drop_last=True)
