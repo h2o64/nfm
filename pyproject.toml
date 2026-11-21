@@ -16,7 +16,7 @@ dependencies = [
     "matplotlib",
     "torchdiffeq",
     "tqdm",
-    "transferable_samplers[cuda] @ git+ssh://git@github.com/h2o64/transferable-samplers.git@4732407296011e30b9b2d14406d23954b7f05a3f",
+    "transferable_samplers[cuda] @ git+ssh://git@github.com/h2o64/transferable-samplers.git@3e1719e1943f13e5eaa0290b00f849c3342c688a",
 ]
 
 [project.optional-dependencies]
