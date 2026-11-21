@@ -4,9 +4,14 @@
 import os
 import pickle
 import random
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from omegaconf import OmegaConf
+from transferable_samplers.evaluation.evaluator import PeptideEnsembleEvaluator
+from transferable_samplers.utils.dataclasses import SamplesData
 from nfm.molecules.data import load_peptide
 from nfm.molecules.metrics import compute_metrics
 from nfm.molecules.plots import plot_samples
@@ -65,7 +70,7 @@ def cast_linear_layers_to_bf16(module):
 class InferenceFlow(torch.nn.Module):
     """Runs a conditional density in chunks of rows, in bf16 autocast or in fp32"""
 
-    def __init__(self, flow, sample_chunk_size, log_prob_chunk_size, bf16=True):
+    def __init__(self, flow, sample_chunk_size, log_prob_chunk_size, bf16=True, peptide=None):
         """Wraps the conditional density, casting its linear layers to bf16 if bf16
 
         Args:
@@ -73,17 +78,20 @@ class InferenceFlow(torch.nn.Module):
             * sample_chunk_size (int): Number of samples per call
             * log_prob_chunk_size (int): Number of log-densities per call
             * bf16 (bool): Whether to run the linear layers in bf16 under autocast (default is True)
+            * peptide (dict): Unbatched encodings and permutations of the peptide, for the transferable flows
+                (default is None)
         """
         super().__init__()
         self.flow = cast_linear_layers_to_bf16(flow) if bf16 else flow
         self.bf16 = bf16
         self.sample_chunk_size = sample_chunk_size
         self.log_prob_chunk_size = log_prob_chunk_size
+        self.peptide = peptide or {}
 
     def condition(self, xt, t):
         """Conditioning cache of x_t at the times t"""
         with torch.autocast('cuda', dtype=torch.bfloat16, enabled=self.bf16):
-            return self.flow.condition(xt, t)
+            return self.flow.condition(xt, t, **self.peptide)
 
     def log_prob(self, x0, cond, idx=None):
         """Evaluates log q(x_0 | x_t) chunk by chunk"""
@@ -126,6 +134,32 @@ def evaluate(x, target, std, context, out_dir):
     metrics = compute_metrics(samples, energies, context.true_data, context.topology)
     plot_samples(out_dir, samples, energies, context.true_data, context.topology)
     return metrics, samples, energies
+
+
+def evaluate_peptide(x, target, context, out_dir):
+    """Computes the E-W2, T-W2 and TICA-W2 of the normalized samples of a test peptide of ManyPeptidesMD and saves
+    their plots
+
+    NOTE: As in Prose, the samples of the wrong chirality are mirrored before the metrics, which use 10^4 samples.
+
+    Args:
+        * x (torch.Tensor of shape (num_samples, num_atoms, 3)): Normalized samples
+        * target (Boltzmann): Target on normalized coordinates
+        * context (EvalContext): Test reference, topology and TICA model of the peptide
+        * out_dir (str): Output directory of the plots
+
+    Returns:
+        * metrics (dict): 'energy-w2', 'torus-w2', 'tica-w2' and the other metrics of transferable_samplers
+        * energies (torch.Tensor of shape (num_samples,)): Energies of the samples in kT
+    """
+    def save(fig, key):
+        fig.savefig(os.path.join(out_dir, key.strip('/').replace('/', '_') + '.png'), dpi=150)
+        plt.close(fig)
+
+    with torch.no_grad():
+        energies = -target.log_prob(x).cpu()
+    metrics = PeptideEnsembleEvaluator().evaluate({'samples': SamplesData(x.cpu(), energies)}, context, save)
+    return {key.removeprefix('samples/'): value for key, value in metrics.items()}, energies
 
 
 def save_results(out_dir, config, results):
